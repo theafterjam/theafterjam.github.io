@@ -7335,6 +7335,13 @@ async function perfRequestWakeLock() {
   try { perf.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
 }
 
+// Set list files carry each song's key (as a transpose amount) so the band shares one key per song:
+//   Song Title | Key: +2 | notes
+// The key is always written, including 0, so importing also resets a song someone had moved.
+// Files without a Key field (older exports) import without touching keys.
+function formatTranspose(n) { return n > 0 ? '+' + n : String(n); }
+function normalizeTranspose(n) { return ((n + 5) % 12 + 12) % 12 - 5; }   // the main view's range, -5..+6
+
 function exportSetListToFile() {
   const sl = setLists.find(s => s.id === activeSetListId);
   if (!sl) return;
@@ -7342,8 +7349,10 @@ function exportSetListToFile() {
   sl.songs.forEach(entry => {
     const song = library.find(s => s.id === entry.songId);
     if (!song) return;
+    const prefs = getSongPrefs(song.id);
+    const key = prefs && prefs.transpose != null ? prefs.transpose : 0;
     const notesStr = entry.notes ? entry.notes.replace(/\n/g, ' // ') : '';
-    text += song.title + (notesStr ? ' | ' + notesStr : '') + '\n';
+    text += song.title + ' | Key: ' + formatTranspose(key) + (notesStr ? ' | ' + notesStr : '') + '\n';
   });
   const blob = new Blob([text], { type: 'text/plain' });
   const a = document.createElement('a');
@@ -7369,14 +7378,19 @@ function importSetList(input) {
     const songLines = sepIdx >= 0 ? lines.slice(sepIdx + 1) : lines.slice(1);
     const songs = [];
     const notFound = [];
+    const fileKeys = new Map();   // songId -> transpose from the file
     for (const line of songLines) {
       if (!line.trim()) continue;
       const parts = line.split('|');
       const title = parts[0].trim();
-      const notes = parts.length > 1 ? parts.slice(1).join('|').trim().replace(/ \/\/ /g, '\n') : '';
+      let rest = parts.slice(1);
+      const keyMatch = rest.length ? rest[0].trim().match(/^key:\s*([+-]?\d+)$/i) : null;
+      if (keyMatch) rest = rest.slice(1);
+      const notes = rest.join('|').trim().replace(/ \/\/ /g, '\n');
       const match = library.find(s => s.title.toLowerCase() === title.toLowerCase());
       if (match) {
         songs.push({ songId: match.id, notes });
+        if (keyMatch) fileKeys.set(match.id, normalizeTranspose(parseInt(keyMatch[1], 10)));
       } else {
         notFound.push(title);
       }
@@ -7391,11 +7405,40 @@ function importSetList(input) {
     setLists.push(sl);
     saveSetLists();
     updateSetlistOverview();
+
+    // Songs whose key on this device differs from the set list's: list them all and confirm once
+    const keyChanges = [];
+    for (const [songId, key] of fileKeys) {
+      const prefs = getSongPrefs(songId);
+      const current = prefs && prefs.transpose != null ? prefs.transpose : 0;
+      if (current !== key) keyChanges.push({ songId, title: library.find(s => s.id === songId).title, from: current, to: key });
+    }
+    let keysUpdated = 0;
+    if (keyChanges.length) {
+      const list = keyChanges.map(c => '• ' + c.title + ':  ' + formatTranspose(c.from) + ' → ' + formatTranspose(c.to)).join('\n');
+      const ok = confirm('This set list uses a different key for ' + keyChanges.length + (keyChanges.length === 1 ? ' song' : ' songs') +
+        ' than this device (transpose, in semitones):\n\n' + list +
+        '\n\nOK: change these songs to the set list\'s keys.\nCancel: keep the keys on this device (the set list is still imported).');
+      if (ok) {
+        for (const c of keyChanges) {
+          if (!songPrefs[c.songId]) songPrefs[c.songId] = {};
+          songPrefs[c.songId].transpose = c.to;
+        }
+        saveSongPrefs();
+        keysUpdated = keyChanges.length;
+        if (keyChanges.some(c => c.songId === activeSongId)) {
+          const active = library.find(s => s.id === activeSongId);
+          if (active) loadSongFromLibrary(active);
+        }
+      }
+    }
+
     const total = songs.length + notFound.length;
+    const keyNote = keysUpdated ? ' (' + keysUpdated + (keysUpdated === 1 ? ' key' : ' keys') + ' updated)' : '';
     if (notFound.length === 0) {
-      showToast('Imported ' + songs.length + ' songs');
+      showToast('Imported ' + songs.length + ' songs' + keyNote);
     } else {
-      alert('Imported ' + songs.length + ' of ' + total + ' songs.\n\nNot found:\n' + notFound.join('\n'));
+      alert('Imported ' + songs.length + ' of ' + total + ' songs' + keyNote + '.\n\nNot found:\n' + notFound.join('\n'));
     }
     input.value = '';
   };

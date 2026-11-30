@@ -1,25 +1,25 @@
 Setlist: holiday
 ---
-Eight Days of Hanukkah
-Blue Christmas
-Bei Mir Bist Du Schoen
-Baby it's cold outside
-Christmas Don't be Late
-Santa Baby
-Rockin Around The Christmas Tree
-My Favorite Things
-Cheek To Cheek
-Blue Skies
-The Way You Look Tonight
-What are you doing New Years Eve?
-Let it Snow
-Happy Christmas
-It's Only a Paper Moon
-Silver Bells
-Snowman
-This Christmas
-Winter Wonderland
-White Christmas
-Jingle Bell Rock
-All Blues
-Christmas Song
+Eight Days of Hanukkah | Key: -1
+Blue Christmas | Key: 0
+Bei Mir Bist Du Schoen | Key: 0
+Baby it's cold outside | Key: 0
+Christmas Don't be Late | Key: 0
+Santa Baby | Key: 0
+Rockin Around The Christmas Tree | Key: 0
+My Favorite Things | Key: 0
+Cheek To Cheek | Key: 0
+Blue Skies | Key: 0
+The Way You Look Tonight | Key: -5
+What are you doing New Years Eve? | Key: 0
+Let it Snow | Key: 0
+Happy Christmas | Key: 0
+It's Only a Paper Moon | Key: 0
+Silver Bells | Key: 0
+Snowman | Key: 0
+This Christmas | Key: 0
+Winter Wonderland | Key: 0
+White Christmas | Key: 0
+Jingle Bell Rock | Key: 0
+All Blues | Key: 0
+Christmas Song | Key: 0
