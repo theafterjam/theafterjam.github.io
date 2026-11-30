@@ -1103,16 +1103,84 @@ const ChordLibrary = (() => {
     return { root, quality, rootIndex };
   }
 
+  // --- Key-aware spelling for transposed chords ---
+  // Common convention: spell by the key the song lands in. Sharp keys (G D A E B F# and their minors)
+  // use sharps, flat keys (F Bb Eb Ab Db and their minors) use flats; C / A minor use the library's
+  // names (Db Eb F# Ab Bb). Keys themselves are named the library way (Eb, not D#).
+  const SHARP_MAJOR_KEYS = [7, 2, 9, 4, 11, 6];   // G D A E B F#
+  const FLAT_MAJOR_KEYS = [5, 10, 3, 8, 1];       // F Bb Eb Ab Db
+  const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
+  const MINOR_STEPS = [0, 2, 3, 5, 7, 8, 10];
+  const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  const LETTER_PITCH = [0, 2, 4, 5, 7, 9, 11];
+
+  function isDimQuality(q) { return /^(dim|o|°)/.test(q || ''); }
+
+  // Returns spell(rootIndex, quality) -> root name, for a song in the given key (tonic 0-11, 'major'/'minor')
+  function makeKeySpelling(tonic, mode) {
+    const minor = mode === 'minor';
+    const relMajor = minor ? (tonic + 3) % 12 : tonic;
+    // Minor keys follow their relative major (C#m, F#m, G#m use sharps; Bbm flats), except Eb minor:
+    // the library names that tonic Eb, so it's Ebm (flats) rather than D#m
+    const ebMinor = minor && tonic === 3;
+    const sharpKey = SHARP_MAJOR_KEYS.includes(relMajor) && !ebMinor;
+    const names = (sharpKey ? NOTES_SHARP : FLAT_MAJOR_KEYS.includes(relMajor) || ebMinor ? NOTES_FLAT : CHORD_KEYS).slice();
+    // Borrowed chords in sharp major keys are written flat: bIII, bVI, bVII (e.g. Bb and Eb in G)
+    if (sharpKey && !minor) for (const d of [3, 8, 10]) names[(tonic + d) % 12] = NOTES_FLAT[(tonic + d) % 12];
+    // Minor keys: the raised 7th (leading tone) is a sharp (G# in A minor, C# in D minor)
+    if (minor) names[(tonic + 11) % 12] = NOTES_SHARP[(tonic + 11) % 12];
+    const scale = (minor ? MINOR_STEPS : MAJOR_STEPS).map(s => (tonic + s) % 12);
+    return (idx, quality) => {
+      // Diminished chords are usually chromatic passing chords on a raised note (A#dim7 between Am and Bm),
+      // unless the flat note is in the key (Ebdim7 as IV°7 in Bb)
+      if (isDimQuality(quality) && NOTES_SHARP[idx] !== NOTES_FLAT[idx]) {
+        return scale.includes(idx) && names[idx] === NOTES_FLAT[idx] ? NOTES_FLAT[idx] : NOTES_SHARP[idx];
+      }
+      return names[idx];
+    };
+  }
+
+  // Spell a note by its interval above a chord root (bass of a slash chord): the 3rd of D is F#, the b7 of F is Eb.
+  // Returns null when that would need E#, B#, Cb, Fb or a double accidental.
+  function spellFromRoot(rootName, quality, noteIdx) {
+    const rootLetter = LETTERS.indexOf(rootName[0]);
+    const rootIdx = normalizeRootIndex(rootName);
+    if (rootLetter < 0 || rootIdx < 0) return null;
+    const iv = ((noteIdx - rootIdx) % 12 + 12) % 12;
+    const steps = [0, 0, 1, 2, 2, 3, /dim|o|°|b5/.test(quality) ? 4 : 3, 4, /aug|\+|#5/.test(quality) ? 4 : 5, 5, 6, 6];
+    const li = (rootLetter + steps[iv]) % 7;
+    let acc = ((noteIdx - LETTER_PITCH[li]) % 12 + 12) % 12;
+    if (acc > 6) acc -= 12;
+    const letter = LETTERS[li];
+    if (acc === 0) return letter;
+    if (acc === 1 && letter !== 'E' && letter !== 'B') return letter + '#';
+    if (acc === -1 && letter !== 'F' && letter !== 'C') return letter + 'b';
+    return null;
+  }
+
+  // spelling: a function from makeKeySpelling (key-aware), or a boolean (legacy: true = flats, false = sharps)
   function transposeChord(name, semitones, useFlats) {
     const slashIdx = name.indexOf('/');
     if (slashIdx > 0) {
       const main = name.substring(0, slashIdx);
       const bass = name.substring(slashIdx + 1);
-      return transposeChord(main, semitones, useFlats) + '/' + transposeChord(bass, semitones, useFlats);
+      const mainT = transposeChord(main, semitones, useFlats);
+      if (typeof useFlats === 'function' && semitones !== 0) {
+        const pm = parseChord(mainT), pb = parseChord(bass);
+        if (pm && pb && !pb.quality) {
+          const bassIdx = ((pb.rootIndex + semitones) % 12 + 12) % 12;
+          return mainT + '/' + (spellFromRoot(pm.root, pm.quality, bassIdx) || useFlats(bassIdx, ''));
+        }
+      }
+      return mainT + '/' + transposeChord(bass, semitones, useFlats);
     }
     const parsed = parseChord(name);
     if (!parsed) return name;
     if (semitones === 0) return name;
+    if (typeof useFlats === 'function') {
+      const newIdx = ((parsed.rootIndex + semitones) % 12 + 12) % 12;
+      return useFlats(newIdx, parsed.quality) + parsed.quality;
+    }
     const originalUsesFlats = parsed.root.includes('b');
     const newIndex = ((parsed.rootIndex + semitones) % 12 + 12) % 12;
     const notes = (useFlats || originalUsesFlats) ? NOTES_FLAT : NOTES_SHARP;
@@ -1613,7 +1681,7 @@ const ChordLibrary = (() => {
 
   return {
     NOTES_SHARP, NOTES_FLAT, TUNING_LABELS,
-    parseChord, transposeChord, getChordFrets,
+    parseChord, transposeChord, makeKeySpelling, CHORD_KEYS, getChordFrets,
     getAllVoicings, getVoicingCount, getAllChordNames
   };
 })();
@@ -4088,7 +4156,35 @@ function resolveVoicingIndex(songId, tuning, transpose, transposedChordName, log
   const instKey = String(logicalIndex);
   if (bucket.instance && bucket.instance[instKey] !== undefined) return bucket.instance[instKey];
   if (bucket.type && bucket.type[transposedChordName] !== undefined) return bucket.type[transposedChordName];
+  // Overrides saved before key-aware spelling may use the other name for the same chord (D#7 vs Eb7)
+  if (bucket.type) {
+    const want = ChordLibrary.parseChord(transposedChordName);
+    if (want) for (const name in bucket.type) {
+      const p = ChordLibrary.parseChord(name);
+      if (p && p.rootIndex === want.rootIndex && p.quality === want.quality && name.includes('/') === transposedChordName.includes('/')) return bucket.type[name];
+    }
+  }
   return textFileVI || 0;
+}
+
+// How transposed chords are spelled: by the key the song lands in (sharp keys use sharps, flat keys
+// flats; see ChordLibrary.makeKeySpelling). The key is detected from the song's chords; if detection
+// isn't confident, use the chord library's names (Db Eb F# Ab Bb) as in the key of C. Not transposed: chords stay as written.
+const KEY_SPELLING_MIN_CONFIDENCE = 0.3;
+function chordSpellingFor(song, semitones) {
+  if (!semitones) return false;
+  const chords = [], beats = [];
+  for (const line of song.lines || []) {
+    if (line.type !== 'chordline') continue;
+    for (const seg of line.segments) {
+      if (!seg.chord) continue;
+      const p = ChordLibrary.parseChord(seg.chord.split('/')[0]);
+      if (p) { chords.push(p); beats.push(seg.beats || 1); }
+    }
+  }
+  const key = chords.length ? HarmonicAnalysis.detectKeyCenter(chords, beats) : null;
+  if (!key || key.confidence < KEY_SPELLING_MIN_CONFIDENCE) return ChordLibrary.makeKeySpelling(0, 'major');   // C rules: library names, sharp passing dims
+  return ChordLibrary.makeKeySpelling(((key.tonic + semitones) % 12 + 12) % 12, key.mode);
 }
 
 function resetSongOverrides(songId) {
@@ -4102,7 +4198,7 @@ function clearInstanceOverridesForChordName(songId, tuning, transpose, chordName
   const text = document.getElementById('chordProInput').value;
   const song = parseChordPro(text);
   const semitones = transpose;
-  const useFlats = semitones < 0;
+  const useFlats = chordSpellingFor(song, semitones);
   const bucket = getOverrideBucket(sid, tuning, transpose);
   let logicalIndex = 0;
   for (const line of song.lines) {
@@ -6357,7 +6453,7 @@ function renderSongContent(songContent, settings, container) {
 
   const parsed = parseChordPro(songContent);
   const semitones = settings.transpose || 0;
-  const useFlats = semitones < 0;
+  const useFlats = chordSpellingFor(parsed, semitones);
 
   if (parsed.title) {
     const h = document.createElement('div');
@@ -7678,7 +7774,7 @@ function parseChordPro(text) {
 }
 
 function collectChords(song, semitones) {
-  const useFlats = semitones < 0;
+  const useFlats = chordSpellingFor(song, semitones);
   const seen = new Set();
   const chords = [];
   const tuning = currentTuning === 'BOTH' ? 'GCEA' : currentTuning;
@@ -7786,7 +7882,7 @@ function renderSong() {
     setRhythm(directive, true);
   }
   const semitones = getTranspose();
-  const useFlats = semitones < 0;
+  const useFlats = chordSpellingFor(song, semitones);
   const output = document.getElementById('output');
   output.innerHTML = '';
 
