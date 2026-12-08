@@ -149,7 +149,9 @@
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .print-preview-content {
-    flex: 1; padding: 20px; max-width: 850px;
+    /* Song text is 7.7in wide, like a Letter page inside the 0.4in print margins,
+       so lines wrap in the preview exactly where they wrap on paper. */
+    flex: 1; padding: 20px; max-width: calc(7.7in + 88px);
     margin: 0 auto; width: 100%;
   }
   .print-song-block {
@@ -191,6 +193,11 @@
     position: relative;
   }
   .print-song-container .chord-strip { font-size: var(--print-song-font-size, 16px); }
+  /* Printed sheets: spacing shrinks with small auto-sized fonts (same as 16px and up) so long
+     songs can still fit their page count. */
+  :is(.print-song-container, .print-song-page) .line-wrap { margin-bottom: min(12px, 0.75em); }
+  :is(.print-song-container, .print-song-page) .section-label { margin: min(16px, 1.05em) 0 min(6px, 0.4em); }
+  :is(.print-song-container, .print-song-page) .directive-line { margin: min(10px, 0.625em) 0 min(4px, 0.25em); }
   .page-break-marker {
     position: absolute; left: 0; right: 0; height: 0;
     border-top: 2px dashed #bbb;
@@ -714,6 +721,8 @@
     .print-preview-content { padding: 0; max-width: none; }
     .print-song-block {
       box-shadow: none; margin: 0;
+      /* Clip anything wider than the paper so it can't make the browser shrink the whole PDF */
+      overflow: hidden; overflow: clip;
       break-after: page; page-break-after: always;
     }
     .print-song-block:last-child { break-after: auto; page-break-after: auto; }
@@ -6495,31 +6504,56 @@ function autoSizeAndPaginate(block, songContent, settings) {
 
   block.querySelectorAll('.print-song-page').forEach(p => p.remove());
   container.style.display = '';
-  console.log('autoSize: numPages=' + numPages + ', children=' + container.children.length + ', scrollH=' + container.scrollHeight);
+  const isGrid = settings.layout === 'grid';
 
-  let lo = PRINT_MIN_FONT, hi = PRINT_MAX_FONT, bestSize = lo;
-  while (lo <= hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    container.style.setProperty('--print-song-font-size', mid + 'px');
-    const needed = simulatePageCount(container);
-    if (needed <= numPages) {
-      bestSize = mid;
-      lo = mid + 1;
-    } else {
-      hi = mid - 1;
+  // Largest font whose pages fit numPages and whose lines fit the page width. (A line wider
+  // than the paper makes Chrome shrink the whole PDF, every song in the set list.)
+  const fitAt = (size) => {
+    container.style.setProperty('--print-song-font-size', size + 'px');
+    return { pages: simulatePageCount(container) <= numPages, width: printFitsWidth(container) };
+  };
+  const search = () => {
+    let lo = PRINT_MIN_FONT, hi = PRINT_MAX_FONT, best = lo, widthCapped = false;
+    while (lo <= hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      const f = fitAt(mid);
+      if (f.pages && f.width) { best = mid; lo = mid + 1; }
+      else { if (f.pages) widthCapped = true; hi = mid - 1; }
     }
+    return { best, widthCapped };
+  };
+
+  container.classList.remove('perf-wrap-lyrics');
+  let chosen = search(), wrap = false;
+  // Grid: if the width (not the page count) holds the font back, try letting a measure's
+  // lyrics wrap between words, as Performance View does; keep it only if the text gets bigger.
+  if (isGrid && chosen.widthCapped) {
+    container.classList.add('perf-wrap-lyrics');
+    const wrapped = search();
+    if (wrapped.best > chosen.best) { chosen = wrapped; wrap = true; }
+    else container.classList.remove('perf-wrap-lyrics');
   }
+  const bestSize = chosen.best;
 
   container.style.setProperty('--print-song-font-size', bestSize + 'px');
 
-  if (numPages > 1) {
-    splitIntoPages(block, container, numPages, bestSize);
+  // Too long for its Pages even at the smallest font: show (and print) the pages it really needs.
+  const needed = Math.max(numPages, simulatePageCount(container));
+  if (needed > 1) {
+    splitIntoPages(block, container, bestSize, wrap);
   } else {
     container.style.minHeight = PRINT_PAGE_HEIGHT + 'px';
   }
 
   const sizeDisplay = block.querySelector('.effective-font-size');
-  if (sizeDisplay) sizeDisplay.textContent = bestSize + 'px';
+  if (sizeDisplay) {
+    const tooLong = needed > numPages;
+    sizeDisplay.textContent = bestSize + 'px' + (tooLong ? ' ⚠ needs ' + needed + ' pages' : '');
+    sizeDisplay.style.color = tooLong ? '#c0392b' : '#888';
+    sizeDisplay.style.fontWeight = tooLong ? '700' : '';
+    sizeDisplay.title = tooLong ? "Doesn't fit in " + numPages + (numPages === 1 ? ' page' : ' pages') +
+      ' even at the smallest font; it will print on ' + needed + ' pages.' : '';
+  }
 }
 
 function getSplittableBlocks(container) {
@@ -6535,50 +6569,35 @@ function getSplittableBlocks(container) {
   return blocks;
 }
 
-function splitIntoPages(block, container, numPages, fontSize) {
-  const splittable = getSplittableBlocks(container);
-  const baseTop = container.getBoundingClientRect().top;
-
-  const items = splittable.map(el => {
-    const rect = el.getBoundingClientRect();
-    return { el, top: rect.top - baseTop, height: rect.height };
-  });
-
-  const pages = [];
-  for (let p = 0; p < numPages; p++) pages.push([]);
-
-  let currentPage = 0;
-  let pageUsed = 0;
-  for (const item of items) {
-    if (item.height === 0) { pages[currentPage].push(item.el); continue; }
-    if (pageUsed > 0 && pageUsed + item.height > PRINT_PAGE_HEIGHT && currentPage < numPages - 1) {
-      currentPage++;
-      pageUsed = 0;
-    }
-    pages[currentPage].push(item.el);
-    pageUsed += item.height;
+// True when nothing in the song sticks out past the right edge of its text area
+function printFitsWidth(container) {
+  const box = container.getBoundingClientRect();
+  const right = box.right - (parseFloat(getComputedStyle(container).paddingRight) || 0);
+  for (const el of container.querySelectorAll('*')) {
+    if (el.getBoundingClientRect().right > right + 1) return false;
   }
+  return true;
+}
 
+function splitIntoPages(block, container, fontSize, wrapLyrics) {
+  const groups = planPrintPages(container).groups;
   container.style.display = 'none';
-  for (let p = 0; p < pages.length; p++) {
-    if (pages[p].length === 0 && p > 0) continue;
-    const pageDiv = document.createElement('div');
-    pageDiv.className = 'print-song-page';
-    pageDiv.style.setProperty('--print-song-font-size', fontSize + 'px');
+  groups.forEach((group, p) => {
+    const pageDiv = perfBuildPage(group, fontSize);
+    pageDiv.className = 'print-song-page' + (wrapLyrics ? ' perf-wrap-lyrics' : '');
     pageDiv.style.fontSize = 'var(--print-song-font-size)';
-    pageDiv.style.minHeight = PRINT_PAGE_HEIGHT + 'px';
+    pageDiv.style.minHeight = (PRINT_PAGE_HEIGHT + 40) + 'px';
     pageDiv.style.padding = '20px 24px';
     pageDiv.style.position = 'relative';
     pageDiv.style.boxSizing = 'border-box';
-    for (const el of pages[p]) pageDiv.appendChild(el);
-    if (p < pages.length - 1) {
+    if (p < groups.length - 1) {
       const marker = document.createElement('div');
       marker.className = 'page-break-marker';
       marker.style.cssText = 'position:absolute;bottom:0;left:0;right:0;border-top:2px dashed #bbb;';
       pageDiv.appendChild(marker);
     }
     block.appendChild(pageDiv);
-  }
+  });
 }
 
 function getPrintableBlocks(container) {
@@ -6602,24 +6621,23 @@ function getPrintableBlocks(container) {
   return blocks;
 }
 
-function simulatePageCount(container) {
-  const blocks = getSplittableBlocks(container);
-  const baseTop = container.getBoundingClientRect().top;
-  const items = blocks.map(el => {
-    const rect = el.getBoundingClientRect();
-    return rect.height;
-  });
-  let currentPage = 0;
-  let pageUsed = 0;
-  for (const h of items) {
-    if (h === 0) continue;
-    if (pageUsed > 0 && pageUsed + h > PRINT_PAGE_HEIGHT) {
-      currentPage++;
-      pageUsed = 0;
-    }
-    pageUsed += h;
+// Plans a song's printed pages with the same engine as Performance View (perfUnits /
+// perfGroupUnits): positions include the margins between lines and sections, grid sections can
+// continue on the next page between rows, and section labels stay with their lines.
+function planPrintPages(container) {
+  const groups = perfGroupUnits(perfUnits(container), PRINT_PAGE_HEIGHT);
+  let count = 0;
+  for (const g of groups) {
+    const exts = g.map(perfUnitExtent).filter(e => !e.empty);
+    const height = exts.length ? exts[exts.length - 1].bottom - exts[0].top : 0;
+    // A single unit taller than a page spills onto extra sheets; count them so auto-size shrinks it
+    count += Math.max(1, Math.ceil(height / PRINT_PAGE_HEIGHT));
   }
-  return currentPage + 1;
+  return { groups, count };
+}
+
+function simulatePageCount(container) {
+  return planPrintPages(container).count;
 }
 
 
@@ -7100,12 +7118,15 @@ function perfBuildPage(group, fontSize) {
         for (const el of [...u.block.children]) { if (el === u.grid) break; sectionPart.appendChild(el); }
       }
       sectionPart.appendChild(gridPart);
+      // A section that continues on the next page has no bottom margin here (as measured)
+      sectionPart.style.marginBottom = '0';
       page.appendChild(sectionPart);
       partOf = u.block;
     }
     for (const row of u.rows) gridPart.appendChild(row);
     if (u.last) {
       for (const el of [...u.block.children]) { if (el !== u.grid) sectionPart.appendChild(el); }
+      sectionPart.style.marginBottom = '';
     }
   }
   return page;
