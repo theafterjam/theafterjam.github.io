@@ -1,5 +1,7 @@
 {title: Snowman}
 {artist: Sia}
+{key: Am}
+{first_note: A}
 {time: 4/4}
 
 {Verse 1:}

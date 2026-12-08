@@ -1,5 +1,7 @@
 {title: Silver Bells}
 {artist: }
+{key: C}
+{first_note: C}
 {time: 4/4}
 
 City [C]sidewalks, busy sidewalks

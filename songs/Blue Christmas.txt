@@ -1,5 +1,7 @@
 {title: Blue Christmas}
 {artist: Elvis Prestley }
+{key: E}
+{first_note: B}
 {time: 4/4}
 
 I'll have a [E:8]blue Christmas [B:8]without you. I'll be so [B7:8]blue thinking [E:8]about you

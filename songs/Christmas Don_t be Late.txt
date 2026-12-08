@@ -1,5 +1,7 @@
 {title: Christmas Don't be Late}
 {artist: Alvin and the Chipmunks }
+{key: A}
+{first_note: C#}
 {time: 3/4}
 
 

@@ -1,5 +1,7 @@
 {title: Lovely Hula Hands}
 {artist: Frances Langford }
+{key: G#}
+{first_note: C}
 {time: 4/4}
 
 {Verse 1:}

@@ -1,5 +1,7 @@
 {title: Joy to the World}
 {artist:  }
+{key: G}
+{first_note: G}
 {time: 4/4}
 
 {Verse 1:}

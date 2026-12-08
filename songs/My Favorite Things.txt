@@ -1,5 +1,7 @@
 {title: My Favorite Things}
 {artist: Julie Andrews }
+{key: Em}
+{first_note: E}
 {time: 3/4}
 
 [Em:12]Raindrops on roses and whiskers on kittens

@@ -1,5 +1,7 @@
 {title: This Christmas}
 {artist: Donny Hathaway}
+{key: F}
+{first_note: A}
 {time: 4/4}
 
 {Intro:}

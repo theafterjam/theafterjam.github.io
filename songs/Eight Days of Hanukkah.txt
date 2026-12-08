@@ -1,5 +1,7 @@
 {title: Eight Days of Hanukkah}
 {artist: Sharon Jones and the Dap-Kings}
+{key: B}
+{first_note: B}
 {time: 4/4}
 
 {Intro}

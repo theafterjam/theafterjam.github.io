@@ -1,5 +1,7 @@
 {title: Baby it's cold outside}
 {artist: }
+{key: C}
+{first_note: G}
 {time: 4/4}
 
 {INTRO:}

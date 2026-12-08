@@ -1,5 +1,7 @@
 {title: We wish you a Merry Christmas}
 {artist: }
+{key: C}
+{first_note: G}
 {time: 4/4}
 
 {Verse 1:}

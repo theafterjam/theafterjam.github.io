@@ -1,5 +1,7 @@
 {title: Let it Snow}
 {artist: Dean Martin}
+{key: C}
+{first_note: G}
 {time: 4/4}
 
 {Intro:}
@@ -44,14 +46,12 @@ How I'll [Am7]hate going[D7] out in [G]the storm
 But if you really grab me [Bm7]tight[E7]
 [A7]All the way [D7]home   I'll be [G7]warm[G#7]
 
-[MODULATE]
-
 {Verse 3:}
-Oh the [C#]fire is slowly dying
-And, my [C#/F]dear, we're [Edim7]still [G#/D#]goodbyeing[G#7]
-But as [D#m7]long as you [A#7]love me [D#m7]so
-Let it snow, [G#7]  let it [G#6]snow, let it [C#]snow
+Oh the [C]fire is slowly dying
+And, my [C/E]dear, we're [D#dim7]still [G/D]goodbyeing[G7]
+But as [Dm7]long as you [A7]love me [Dm7]so
+Let it snow, [G7]  let it [G6]snow, let it [C]snow
 
 {Outro:}
-[C#]
-[D#m7] [G#/D#] [C#]
+[C]
+[Dm7] [G/D] [C]

@@ -1,5 +1,7 @@
 {title: Jingle Bell Rock}
 {artist: }
+{key: D}
+{first_note: D}
 {time: 4/4}
 {Verse 1:}
 

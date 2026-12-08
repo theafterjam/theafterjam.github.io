@@ -1,5 +1,7 @@
 {title: A Little Bit of Water, A Little Bit of Love}
 {artist: Vilray}
+{key: G}
+{first_note: D}
 {time: 4/4}
 
 {Verse1}

@@ -1,5 +1,7 @@
 {title: What are you doing New Years Eve?}
 {artist: }
+{key: A}
+{first_note: C#}
 {time: 4/4}
 
 {INTRO:}
@@ -9,7 +11,7 @@
 [A:4]Maybe it's much too [G7:4]early in the game
 [A:2]Ah, but I [A7:2]thought I'd [D:2]ask you just [Dm:2]the same
 [A:2]What are you [F#7:2]doing [B:4]New Year's
-[E7:4]New Year's [A:2) Eve? [B7:2] [Dm:2] [E7:2]
+[E7:4]New Year's [A:2] Eve? [B7:2] [Dm:2] [E7:2]
 {VERSE 2:}
 [A:4]Whose going to be the [G7:4]one to hold you tight
 [A:2]When it's [A7:2]exactly [D:2]twelve oclock [Dm:2]at night

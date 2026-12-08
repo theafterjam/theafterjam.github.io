@@ -1,5 +1,7 @@
 {title: Rudolph The Red-Nosed Reindeer}
 {artist: }
+{key: G}
+{first_note: D}
 {time: 4/4}
 
 {Intro:}
