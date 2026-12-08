@@ -5,39 +5,39 @@
 {time: 4/4}
 
 {Intro:}
-[G] [Em] [C] [D]
+[G:4] [Em:4] [C:4] [D:4]
 
 
 {Verse 1:}
-[G] Rockin' around the Christmas tree, at the [D7]Christmas party hop.
-[Am7] Mistletoe [D7]hung where [Am7]you can [D7]see; every [Am7]couple [D7]wants to [G]stop.
+[G:8]Rockin' around the Christmas tree, at the [D7:8]Christmas party hop.
+[Am7:2]Mistletoe [D7:2]hung where [Am7:2]you can [D7:2]see; every [Am7:2]couple [D7:2]wants to [G:4]stop.
 
 
 {Verse 2:}
-[G] Rockin' around the Christmas tree; let the [D7]Christmas spirit ring.
-[Am7] Later we'll [D7]have some [Am7]pumpkin [D7]pie, and we'll [Am7]do some [D7]caro[G]ling.
+[G:8]Rockin' around the Christmas tree; let the [D7:8]Christmas spirit ring.
+[Am7:2]Later we'll [D7:2]have some [Am7:2]pumpkin [D7:2]pie, and we'll [Am7:2]do some [D7:2]caro[G:4]ling.
 
 
 {Bridge 1:}
-[C] You will get a sentimental [Bm]feeling, when you hear;
-[Em] Voices [Emmaj7]singing; [Em7]"let's be jolly; [A7]deck[N.C] the halls with [D7]boughs of holly".
+[C:8]You will get a sentimental [Bm:8]feeling, when you hear;
+[Em:2]Voices [Emmaj7:2]singing; [Em7:4]"let's be jolly; [A7:1]deck [NC:3]the halls with [D7:4]boughs of holly".
 
 
 {Verse 3:}
-[G] Rockin' around the Christmas tree, have a [D7]happy holiday.
-[Am7] Ev'ryone [D7]dancing [Am7]merri[D7]ly, in the [Am7]new [D7]old-fashioned [G]way.
+[G:8]Rockin' around the Christmas tree, have a [D7:8]happy holiday.
+[Am7:2]Ev'ryone [D7:2]dancing [Am7:2]merri[D7:2]ly, in the [Am7:2]new [D7:2]old-fashioned [G:4]way.
 
 
 {Solo:}
-[G] [D7] [Am7] [D7] [Am] [D7] [Am] [D7] [G] [x2]
-
+[G:8] [D7:8] [Am7:2] [D7:2] [Am:2] [D7:2] [Am:2] [D7:2] [G:5]
+[G:8] [D7:8] [Am7:2] [D7:2] [Am:2] [D7:2] [Am:2] [D7:2] [G:5]
 
 {Bridge 2:}
-[C] You will get a sentimental [Bm]feeling, when you hear;
-[Em] Voices [Emmaj7]singing; [Em7]"let's be jolly; [A7]deck[N.C] the halls with [D7]boughs of holly".
+[C:8] You will get a sentimental [Bm:8]feeling, when you hear;
+[Em:2] Voices [Emmaj7:2]singing; [Em7:4]"let's be jolly; [A7:1]deck[NC:3] the halls with [D7:4]boughs of holly".
 
 
 {Verse 4:}
-[G] Rockin' around the Christmas tree, have a [D7]happy holiday.
-[Am7] Ev'ryone [D7]dancing [Am7]merri[D7]ly, in the [D7]new old-fashioned [G]way..[Em].[C] [G]
+[G:8] Rockin' around the Christmas tree, have a [D7:8]happy holiday.
+[Am7:2] Ev'ryone [D7:2]dancing [Am7:2]merri[D7:2]ly, in the [D7:4]new old-[D7:4]fashioned [G:4]way...[Em:4][C:4] [D:4][G:4]
 

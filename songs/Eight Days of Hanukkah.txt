@@ -5,94 +5,84 @@
 {time: 4/4}
 
 {Intro}
-[F#]One, [F#]two, [F#]three, [F#]four, [F#]five, [F#]six, [F#]seven, [F#]eight
+[F#:1]One, two, [F#:1]three,four, [F#:1]five, six, [F#:1]seven, eight
 
 {grand pause}
 
-[B]Days [F#/A#] of [G#m]love
-[G#m]Days [G#m]of
+[NC:2] [B:1]Days [F#/A#:1]of [G#m:2]love. [G#m:2]Days of
 
 {Refrain}
-[Bmaj7]Eight Days of [C#m7]Hanukkah
-[Bmaj7]Everyone of them glows with[C#m7] love
-[Bmaj7]Eight Days of [C#m7]Hanukkah
-[Bmaj7]Everyone of them glows with[C#m7] love
+[Bmaj7:4]Eight Days of [C#m7:4]Hanukkah
+[Bmaj7:4]Everyone of them glows with[C#m7:4] love
+[Bmaj7:4]Eight Days of [C#m7:4]Hanukkah
+[Bmaj7:4]Everyone of them glows with[C#m7:4] love
 
-N.C.
-Eight, seven, six, five, four, three, two
-
-{Verse}
-Day [Bmaj7]one!
-Time to light a [C#m7]candle
-For those [Bmaj7]maccabees whose oil did [C#m7]burn and burn
+[NC:4]Eight, seven, six, five, four, three, two
 
 {Verse}
-Day [Bmaj7]two!
-Time to spin the [C#m7]dreidel
-And [Bmaj7]hope that gimel shows up on[C#m7] my turn
+Day [Bmaj7:4]one!
+Time to light a [C#m7:4]candle
+For those [Bmaj7:4]maccabees whose oil did [C#m7:4]burn and burn
 
 {Verse}
-Day [Bmaj7]three!
-Fry a bunch of [C#m7]LATKES with
-[Bmaj7]applesauce, sour cream, and all[C#m7]
+Day [Bmaj7:4]two!
+Time to spin the [C#m7:4]dreidel
+And [Bmaj7:4]hope that gimel shows up on[C#m7:4] my turn
 
 {Verse}
-Day [Bmaj7]4!
-We’re [Bmaj7]cooking up the [C#m7]brisket
-The [Bmaj7]kosher butcher sold my[C#m7] uncle saul
+Day [Bmaj7:4]three!
+Fry a bunch of [C#m7:4]LATKES with
+[Bmaj7:4]applesauce, sour cream, and all[C#m7:4]
 
 {Verse}
-Day [Bmaj7]five!
-I like [Bmaj7] it more than [C#m7]PESACH
-Let’s [Bmaj7]leave the [C#m7]manischewitz on the shelf
+Day [Bmaj7:4]4!
+We’re [Bmaj7:4]cooking up the [C#m7:4]brisket
+The [Bmaj7:4]kosher butcher sold my[C#m7:4] uncle saul
 
 {Verse}
-Day [Bmaj7]six!
-Gifts [Bmaj7]for the children[C#m7]
-Five [Bmaj7]dollar checks from[C#m7] great grandma Sel
+Day [Bmaj7:4]five!
+I like [Bmaj7:4] it more than [C#m7:4]PESACH
+Let’s [Bmaj7:4]leave the [C#m7:4]manischewitz on the shelf
 
 {Verse}
-Day [Bmaj7]7!
-Light [Bmaj7]a whole bunch of [C#m7]candles
-Gotta [Bmaj7]keep that SHAMAS going right to[C#m7] left
+Day [Bmaj7:4]six!
+Gifts [Bmaj7:4]for the children[C#m7:4]
+Five [Bmaj7:4]dollar checks from[C#m7:4] great grandma Sel
+
+{Verse}
+Day [Bmaj7:4]7!
+Light [Bmaj7:4]a whole bunch of [C#m7:4]candles
+Gotta [Bmaj7:4]keep that SHAMAS going right to[C#m7:4] left
 All the way until
 
 {Intro}
-Day [F#]8!
-[F#]One, [F#]two, [F#]three, [F#]four, [F#]five, [F#]six, [F#]seven, [F#]eight
+Day [F#:1]8!
+[F#:1]One,two, [F#:1]three,four, [F#:1]five,six,
 
 {grand pause}
 
-[B]Days [F#/A#] of [G#m]love
-[G#m]Days [G#m]of
+[F#:1]seven,eight. [NC:1] [B:1]Days [F#/A#:1]of [G#m:2]love. [G#m:2]Days of
 
 {Refrain}
-[Bmaj7]Eight Days of [C#m7]Hanukkah
-[Bmaj7]Everyone of them glows with[C#m7] love
-[Bmaj7]Eight Days of [C#m7]Hanukkah
-[Bmaj7]Everyone of them glows with[C#m7] love
+[Bmaj7:4]Eight Days of [C#m7:4]Hanukkah
+[Bmaj7:4]Everyone of them glows with[C#m7:4] love
+[Bmaj7:4]Eight Days of [C#m7:4]Hanukkah
+[Bmaj7:4]Everyone of them glows with[C#m7:4] love
 
-{"Dreidl Dreidl Dreidl" Instrumental Break}
+{Instrumental Break}
 
-{Breakdown}
-[G#m]Ooooooooo
-(Eight days)
-Dreidl, dreidl, dreidl
-(Eight days)
-I made it out of clay
-(Eight days)
-And when its dry and ready
-(Eight days)
-My dreidl I shall play
-(Eight days)
-Talkin about that menorah
-(Eight days)
-Yeah, yeah, yeah ,yeah
-(Eight days)
-(Eight days)
-(Eight days)
-(Eight days)
-(Eight days)
-(Eight days)
-(Eight days)
-(Eight days)
+[NC:8][C#m7:12][NC:4][G#m:4]Ooooooooo (root) [G#m:4]Ooooooooo (3rd) [G#m:4]Ooooooooo (5th) [G#m:4]Ooooooooo (7th)
+{Outro:}
+[G#m7:4](Eight days)
+[G#m7:4]Dreidl, dreidl, dreidl
+[G#m7:4](Eight days)
+[G#m7:4]I made it out of clay
+[G#m7:4](Eight days)
+[G#m7:4]And when its dry and ready
+[G#m7:4](Eight days)
+[G#m7:4]My dreidl I shall play
+[G#m7:4](Eight days)
+[G#m7:4]Talkin about that menorah
+[G#m7:4](Eight days)
+[G#m7:4]Yeah, yeah, yeah ,yeah
+[G#m7:8](Eight days)

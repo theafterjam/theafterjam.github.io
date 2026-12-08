@@ -2,26 +2,20 @@
 {artist: }
 {key: C}
 {first_note: C}
-{time: 4/4}
+{time: 3/4}
 
-City [C]sidewalks, busy sidewalks
-Dressed in [F]Holiday style
-In the [G]air there's a feeling of [C]Christmas
-Children [C]laughing, people passing
-Meeting [F]smile after smile
-And on [G]every street corner you [C]hear
-[C]Silver bells, [F]silver bells
-[G]It's Christmas-time in the [C]city
-[C]Ring-a-ling, [F]hear them ring
-[G]Soon it will be Christmas [C]Day
+City [C:6]sidewalks, busy sidewalks. Dressed in [F:6]Holiday style
+In the [G:6]air there's a feeling of [C:6]Christmas
+Children [C:6]laughing, people passing. Meeting [F:6]smile after smile
+And on [G:6]every street corner you [C:6]hear
 
-Strings of [C]street lights, even stop lights
-Blink a [F]bright red and green
-As the [G]shoppers run home with their [C]treasures
-Hear the [C]snow crunch, see the kids bunch
-This is [F]Santa's big scene
-And [G]above all the bustle you [C]hear...
-[C]Silver bells, [F]silver bells
-[G]It's Christmas-time in the [C]city
-[C]Ring-a-ling, [F]hear them ring
-[G]Soon it will be Christmas [C]day
+[C:6]Silver bells, [F:6]silver bells. [G:6]It's Christmas-time in the [C:6]city
+[C:6]Ring-a-ling, [F:6]hear them ring. [G:6]Soon it will be Christmas [C:6]Day
+
+Strings of [C:6]street lights, even stop lights. Blink a [F:6]bright red and green
+As the [G:6]shoppers run home with their [C:6]treasures
+Hear the [C:6]snow crunch, see the kids bunch. This is [F:6]Santa's big scene
+And [G:6]above all the bustle you [C:6]hear...
+
+[C:6]Silver bells, [F:6]silver bells [G:6]It's Christmas-time in the [C:6]city
+[C:6]Ring-a-ling, [F:6]hear them ring [G:6]Soon it will be Christmas [C:6]day

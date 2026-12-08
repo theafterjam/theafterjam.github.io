@@ -5,30 +5,30 @@
 {time: 4/4}
 
 {Intro:}
-[G] [Gsus4] [G]
+[G:4] [Gsus4:2] [G:2] [G:4] [Gsus4:2] [G:2]
 
 {Verse 1:}
-[G]I’m dreaming of a [Am]white [D]Christmas,[D7]
-[C]Just like the [Am]ones I [D]used to [G]know.[Gsus4] [G]
-Where the [G]tree [Gmaj7]tops [G7]glisten,
-And [C]children [Cm]listen,
-To [G]hear [Em]sleigh bells in the [Am]snow.[D] [D7]
+[G:8]I’m dreaming of a [Am:4]white [D:2]Christmas,[D7:2]
+[C:4]Just like the [Am:2]ones I [D:2]used to [G:4]know.[Gsus4:2] [G:2]
+Where the [G:2]tree [Gmaj7:2]tops [G7:4]glisten,
+And [C:4]children [Cm:4]listen,
+To [G:4]hear [Em:4]sleigh bells in the [Am:4]snow.[D:2] [D7:2]
 
 {Verse 2:}
-[G]I’m dreaming of a [Am]white [D]Christmas,[D7]
-[C] With every [Am]Christmas [D]card I [G]write.[Gsus4] [G]
-May your [G]days [Gmaj7]be merry[G7] and [C]bright,[Cm]
-And may [G]all [Em]your [Am]Christma[D]ses be [G]white.
+[G:8]I’m dreaming of a [Am:4]white [D:2]Christmas,[D7:2]
+[C:4] With every [Am:2]Christmas [D:2]card I [G:4]write.[Gsus4:2] [G:2]
+May your [G:2]days [Gmaj7:2]be merry[G7:4] and [C:4]bright,[Cm:4]
+And may [G:2]all [Em:2]your [Am:2]Christma[D:2]ses be [G:8]white.
 
 {Verse 3:}
-[G]I’m dreaming of a [Am]white [D]Christmas,[D7]
-[C] Just like the [Am]ones I [D]used to [G]know.[Gsus4] [G]
-Where the [G]tree [Gmaj7]tops [G7]glisten,
-And [C]children [Cm]listen,
-To [G]hear [Em]sleigh bells in the [Am]snow.[D] [D7]
+[G:8]I’m dreaming of a [Am:4]white [D:2]Christmas,[D7:2]
+[C:4] Just like the [Am:2]ones I [D:2]used to [G:4]know.[Gsus4:2] [G:2]
+Where the [G:2]tree [Gmaj7:2]tops [G7:4]glisten,
+And [C:4]children [Cm:4]listen,
+To [G:4]hear [Em:4]sleigh bells in the [Am:4]snow.[D:2] [D7:2]
 
 {Verse 4:}
-[G]I’m dreaming of a [Am]white [D]Christmas,[D7]
-[C] With every [Am]Christmas [D]card I [G]write.[Gsus4] [G]
-May your [G]dreams[Gmaj7] be [G7]merry and [C]bright,[Cm]
-And may [G]all [Em]your [Am]Christma[D]ses be [G]white.[Gsus4] [G]
+[G:8]I’m dreaming of a [Am:4]white [D:2]Christmas,[D7:2]
+[C:4] With every [Am:2]Christmas [D:2]card I [G:4]write.[Gsus4:2] [G:2]
+May your [G:2]dreams[Gmaj7:2] be [G7:4]merry and [C:4]bright,[Cm:4]
+And may [G:2]all [Em:2]your [Am:2]Christma[D:2]ses be [G:4]white.[Gsus4:2] [G:2]
