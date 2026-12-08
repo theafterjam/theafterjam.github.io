@@ -6439,7 +6439,9 @@ function getDefaultPrintSettings(songId) {
   };
 }
 
-const PRINT_PAGE_HEIGHT = 880;
+// Text height planned per printed page, in CSS px (96/in). Letter minus the 0.4in @page margins
+// is 10.2in = 979px; ~0.4in is left spare for Safari's slightly smaller printable area.
+const PRINT_PAGE_HEIGHT = 940;
 const PRINT_MIN_FONT = 8;
 const PRINT_MAX_FONT = 36;
 
