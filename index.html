@@ -6440,8 +6440,13 @@ function getDefaultPrintSettings(songId) {
 }
 
 // Text height planned per printed page, in CSS px (96/in). Letter minus the 0.4in @page margins
-// is 10.2in = 979px; ~0.4in is left spare for Safari's slightly smaller printable area.
-const PRINT_PAGE_HEIGHT = 940;
+// is 10.2in = 979px. Chrome/Edge/Firefox fill 940px of it. Safari's print area is smaller
+// (with its headers/footers on, 940px spilled a line onto an extra sheet), so WebKit printing
+// (Safari, and every browser on iPhone/iPad) uses 880px, tested on Mac Safari Dec 7, 2026.
+const PRINT_USES_WEBKIT = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+  (/Safari\//.test(navigator.userAgent) && !/Chrome\/|Chromium\/|Edg\/|OPR\/|Firefox\//.test(navigator.userAgent));
+const PRINT_PAGE_HEIGHT = PRINT_USES_WEBKIT ? 880 : 940;
 const PRINT_MIN_FONT = 8;
 const PRINT_MAX_FONT = 36;
 
