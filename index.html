@@ -307,6 +307,7 @@
   .scroll-control button { border: none; background: none; cursor: pointer; font-weight: bold; padding: 0 5px; font-size: 0.95em; }
   .scroll-play { color: #27ae60; font-size: 1em; }
   .scroll-play.playing { color: #e74c3c; }
+  .scroll-pause { color: #e67e22; font-size: 0.85em; min-width: 1.6em; }
   #scrollSpeed { font-size: 0.85em; font-weight: 700; min-width: 18px; text-align: center; color: #3498db; }
 
   /* === Floating scroll bar === */
@@ -315,6 +316,8 @@
   .float-scroll button { border: none; background: none; color: #fff; cursor: pointer; font-size: 1em; padding: 2px 8px; font-weight: bold; }
   .float-scroll button:hover { color: #3498db; }
   .float-scroll .float-stop { color: #e74c3c; font-size: 1.1em; }
+  .float-scroll .float-pause { color: #f39c12; font-size: 1.1em; min-width: 1.8em; }
+  .float-scroll.paused .beat-dots, .float-scroll.paused .float-chord-name { opacity: 0.5; }
   .float-scroll .float-top { color: #f39c12; }
   .float-scroll .float-speed { font-size: 0.85em; font-weight: 700; min-width: 14px; text-align: center; }
   .float-scroll .float-label { font-size: 0.75em; opacity: 0.7; }
@@ -408,6 +411,13 @@
   #output { background: var(--card); padding: 20px; flex-grow: 1; font-size: var(--dynamic-font-size); }
   .song-title-display { font-size: 1.6em; font-weight: bold; margin-bottom: 2px; }
   .song-meta { font-size: 0.85em; color: #666; margin-bottom: 14px; }
+  .song-key-info { font-size: 0.5em; font-weight: 600; color: #555; margin-left: 0.9em; white-space: nowrap; vertical-align: middle; }
+  .song-key-info span + span { margin-left: 0.9em; }
+  .song-fields { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.82em; margin-bottom: 6px; color: #555; }
+  .song-fields label { font-weight: 600; }
+  .song-fields select { font-size: 1em; padding: 1px 4px; }
+  .song-fields button { font-size: 0.9em; padding: 1px 8px; cursor: pointer; border: 1px solid var(--border); border-radius: 3px; background: var(--card); }
+  .song-fields .gap { width: 10px; }
   .chord-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; padding: 10px; background: #f5f5f0; border-radius: 6px; }
   .chord-diagram { flex: 0 0 auto; }
   .line-wrap { margin-bottom: 12px; break-inside: avoid; }
@@ -460,6 +470,7 @@
   .mobile-toolbar button { font-size: 1em; padding: 6px 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); cursor: pointer; }
   .mobile-toolbar .mobile-play { background: var(--accent); color: #fff; border-color: var(--accent); font-size: 1.1em; }
   .mobile-toolbar .mobile-play.playing { background: #e74c3c; border-color: #e74c3c; }
+  .mobile-toolbar .mobile-pause { background: #e67e22; color: #fff; border-color: #e67e22; font-size: 1.1em; min-width: 2.6em; }
   .mobile-toolbar .mobile-settings { background: #95a5a6; color: #fff; border-color: #95a5a6; }
   .mobile-settings-panel { display: none; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 12px 12px 52px; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 42px; z-index: 9; }
   .mobile-settings-panel.visible { display: flex; }
@@ -714,6 +725,7 @@
     #output.cols-2 { column-count: 2; column-gap: 24px; }
     #output.cols-3 { column-count: 3; column-gap: 20px; }
     .chord-pair, .line-wrap { break-inside: avoid; page-break-inside: avoid; }
+    .song-key-info { color: #000; }
 
     .print-preview-overlay { position: static; background: #fff; overflow: visible; }
     .print-preview-toolbar { display: none !important; }
@@ -868,6 +880,7 @@
           <option value="headhunters">HeadHunters</option>
         </select>
         <button class="scroll-play" id="playbackBtn" onclick="togglePlayback()">&#9654;</button>
+        <button class="scroll-pause" id="playbackPauseBtn" onclick="togglePause()" title="Pause (Space)" style="display:none">&#10074;&#10074;</button>
       </div>
       <button class="toolbar-btn" id="editToggleBtn" onclick="toggleEditArea()">Edit Song</button>
       <button class="btn-advanced" id="advancedToggleBtn" onclick="toggleAdvanced()">Advanced &#9662;</button>
@@ -894,6 +907,7 @@
 
     <div class="mobile-toolbar" id="mobileToolbar">
       <button class="mobile-play" id="mobilePlayBtn" onclick="togglePlayback()">&#9654;</button>
+      <button class="mobile-pause" id="mobilePauseBtn" onclick="togglePause()" title="Pause" style="display:none">&#10074;&#10074;</button>
       <button onclick="toggleEditArea()">Edit</button>
       <button class="mobile-settings" id="mobileSettingsBtn" onclick="toggleMobileSettings()">&#9881; Settings</button>
     </div>
@@ -942,6 +956,14 @@
     </div>
 
     <div id="editArea">
+      <div class="song-fields">
+        <label for="songKeySelect">Key</label>
+        <select id="songKeySelect" onchange="setSongField('key', this.value)" title="Key the song is written in (saved as {key: ...})"></select>
+        <button onclick="detectSongKeyField()" title="Fill in the key detected from the chords">Detect</button>
+        <span class="gap"></span>
+        <label for="firstNoteSelect">First note</label>
+        <select id="firstNoteSelect" onchange="setSongField('first_note', this.value)" title="First note of the melody, in the written key (saved as {first_note: ...})"></select>
+      </div>
       <div class="editor-wrap">
         <div class="editor-highlight" id="editorHighlight"></div>
         <div class="chord-autocomplete" id="chordAutocomplete"></div>
@@ -1036,6 +1058,7 @@
         <option value="solo">Solo</option>
       </select>
       <label title="Show riff fretboard during playback" style="font-size:0.75em;cursor:pointer;white-space:nowrap"><input type="checkbox" id="showRiffsToggle" checked onchange="localStorage.setItem('uke-show-riffs',this.checked)"> Riffs</label>
+      <button class="float-pause" id="floatPauseBtn" onclick="togglePause()" title="Pause (Space)" style="display:none">&#10074;&#10074;</button>
       <button class="float-stop" onclick="stopPlayback()" title="Stop (Esc)">&#9632;</button>
       <button class="float-top" onclick="restartPlayback()" title="Restart">&#8634;</button>
     </div>
@@ -4180,8 +4203,141 @@ function resolveVoicingIndex(songId, tuning, transpose, transposedChordName, log
 // flats; see ChordLibrary.makeKeySpelling). The key is detected from the song's chords; if detection
 // isn't confident, use the chord library's names (Db Eb F# Ab Bb) as in the key of C. Not transposed: chords stay as written.
 const KEY_SPELLING_MIN_CONFIDENCE = 0.3;
+// --- Song key and first melody note ({key: F#m}, {first_note: C#}) ---
+const NOTE_LETTER_PITCH = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+// "F#" / "f#m" / "Bb minor" -> { tonic, mode, name } (name tidied: "F#m"); null if not a key
+function parseSongKey(str) {
+  const m = /^\s*([A-Ga-g])\s*([#b\u266f\u266d]?)\s*(m|min|minor|-)?\s*(maj|major)?\s*$/.exec(str || '');
+  if (!m) return null;
+  const letter = m[1].toUpperCase();
+  const acc = m[2] === '#' || m[2] === '\u266f' ? '#' : m[2] ? 'b' : '';
+  const tonic = (NOTE_LETTER_PITCH[letter] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0) + 12) % 12;
+  const mode = m[3] ? 'minor' : 'major';
+  return { tonic, mode, name: letter + acc + (mode === 'minor' ? 'm' : '') };
+}
+
+function parseNoteName(str) {
+  const k = parseSongKey(str);
+  return k && k.mode === 'major' ? k : null;
+}
+
+// Key detected from the chords (untransposed), or null if not confident
+function detectSongKey(song) {
+  const chords = [], beats = [];
+  for (const line of song.lines || []) {
+    if (line.type !== 'chordline') continue;
+    for (const seg of line.segments) {
+      if (!seg.chord) continue;
+      const p = ChordLibrary.parseChord(seg.chord.split('/')[0]);
+      if (p) { chords.push(p); beats.push(seg.beats || 1); }
+    }
+  }
+  const key = chords.length ? HarmonicAnalysis.detectKeyCenter(chords, beats) : null;
+  return key && key.confidence >= KEY_SPELLING_MIN_CONFIDENCE ? key : null;
+}
+
+function keyDisplayName(tonic, mode) {
+  return ChordLibrary.makeKeySpelling(tonic, mode)(tonic, '') + (mode === 'minor' ? 'm' : '');
+}
+
+// { key, firstNote } as shown on the title line, transposed and spelled by the key it lands in
+function songKeyInfo(song, semitones) {
+  const k = parseSongKey(song.key);
+  const n = parseNoteName(song.firstNote);
+  const shift = (i) => ((i + semitones) % 12 + 12) % 12;
+  if (!semitones) return { key: k ? k.name : null, firstNote: n ? n.name : null };
+  const key = k ? keyDisplayName(shift(k.tonic), k.mode) : null;
+  let firstNote = null;
+  if (n) {
+    const spell = chordSpellingFor(song, semitones);
+    firstNote = spell(shift(n.tonic), '');
+  }
+  return { key, firstNote };
+}
+
+function appendSongKeyInfo(titleEl, song, semitones) {
+  const info = songKeyInfo(song, semitones);
+  if (!info.key && !info.firstNote) return;
+  const box = document.createElement('span');
+  box.className = 'song-key-info';
+  if (info.key) { const k = document.createElement('span'); k.textContent = 'Key: ' + info.key; box.appendChild(k); }
+  if (info.firstNote) { const f = document.createElement('span'); f.textContent = '\u266a ' + info.firstNote; f.title = 'First note of the melody'; box.appendChild(f); }
+  titleEl.appendChild(box);
+}
+
+// Editor fields: the song text is the source of truth; the dropdowns read and write its directives
+const SONG_KEY_CHOICES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B',
+  'Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm'];
+const FIELD_DIRECTIVE_RE = { key: /^[ \t]*\{key:[^}]*\}[ \t]*$/im, first_note: /^[ \t]*\{(first_note|firstnote):[^}]*\}[ \t]*$/im };
+
+function fillSelect(sel, values, current) {
+  const list = values.slice();
+  if (current && !list.includes(current)) list.push(current);
+  const want = ['', ...list].join('|');
+  if (sel.dataset.options !== want) {
+    sel.innerHTML = '';
+    for (const v of ['', ...list]) {
+      const o = document.createElement('option');
+      o.value = v; o.textContent = v || '\u2014';
+      sel.appendChild(o);
+    }
+    sel.dataset.options = want;
+  }
+  sel.value = current || '';
+}
+
+function syncSongFields(song) {
+  const keySel = document.getElementById('songKeySelect');
+  const noteSel = document.getElementById('firstNoteSelect');
+  if (!keySel || !noteSel) return;
+  const k = parseSongKey(song.key);
+  const n = parseNoteName(song.firstNote);
+  fillSelect(keySel, SONG_KEY_CHOICES, k ? k.name : (song.key || ''));
+  // First-note choices spelled for the written key (C rules when there is none)
+  const spell = k ? ChordLibrary.makeKeySpelling(k.tonic, k.mode) : ChordLibrary.makeKeySpelling(0, 'major');
+  const notes = [];
+  for (let i = 0; i < 12; i++) notes.push(spell(i, ''));
+  let current = n ? n.name : (song.firstNote || '');
+  if (n && k) current = spell(n.tonic, '');   // respell to the key (e.g. Db -> C# in A major)
+  fillSelect(noteSel, notes, current);
+}
+
+// Write (or remove, when value is empty) a {name: value} line near the top of the song text
+function setSongField(name, value) {
+  const input = document.getElementById('chordProInput');
+  let text = input.value;
+  const re = FIELD_DIRECTIVE_RE[name];
+  const line = value ? '{' + name + ': ' + value + '}' : '';
+  if (re.test(text)) {
+    text = value ? text.replace(re, line) : text.replace(new RegExp(re.source + '\\r?\\n?', 'im'), '');
+  } else if (value) {
+    // After the last of the header lines ({title} {artist} {key} {first_note}) at the top, else first
+    const lines = text.split('\n');
+    let at = 0;
+    for (let i = 0; i < lines.length; i++) {
+      if (/^\s*\{(title|t|artist|key|first_note|firstnote):/i.test(lines[i])) at = i + 1;
+      else if (lines[i].trim() !== '') break;
+    }
+    lines.splice(at, 0, line);
+    text = lines.join('\n');
+  }
+  input.value = text;
+  input.dispatchEvent(new Event('input'));
+}
+
+function detectSongKeyField() {
+  const song = parseChordPro(document.getElementById('chordProInput').value);
+  const key = detectSongKey(song);
+  if (!key) { alert("Couldn't tell the key from the chords with confidence. Please pick it from the list."); return; }
+  setSongField('key', keyDisplayName(key.tonic, key.mode));
+}
+
 function chordSpellingFor(song, semitones) {
   if (!semitones) return false;
+  // A written {key} beats guessing from the chords
+  const written = parseSongKey(song.key);
+  if (written) return ChordLibrary.makeKeySpelling(((written.tonic + semitones) % 12 + 12) % 12, written.mode);
   const chords = [], beats = [];
   for (const line of song.lines || []) {
     if (line.type !== 'chordline') continue;
@@ -5255,7 +5411,7 @@ function getAudioCtx() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
-  if (audioCtx.state === 'suspended') {
+  if (audioCtx.state === 'suspended' && !playbackPaused) {
     audioCtx.resume();
   }
   return audioCtx;
@@ -5336,6 +5492,98 @@ function togglePlayback() {
   if (playbackTimeout) stopPlayback(); else startPlayback();
 }
 
+// --- Pause / resume ---
+// Pause freezes the audio clock (audioCtx.suspend), so drums, bass, click and riff buffers all
+// stop mid-note and continue from the same spot. playbackTimeout keeps its (cleared) id while
+// paused, so the rest of the app still treats playback as active (tempo locked, Esc stops).
+// Resume plays a one-measure count-in on a separate audio context (the track's clock must stay
+// frozen meanwhile), then wakes the track so its next beat lands right after the count-in.
+let playbackPaused = false;
+let pausedInCountOff = false;
+let countInTimers = [];
+let countInCtx = null;
+
+function setPauseButtons(state, count) {
+  for (const id of ['playbackPauseBtn', 'mobilePauseBtn', 'floatPauseBtn']) {
+    const b = document.getElementById(id);
+    if (!b) continue;
+    b.style.display = state === 'hidden' ? 'none' : '';
+    if (state === 'pause') { b.innerHTML = '&#10074;&#10074;'; b.title = 'Pause (Space)'; }
+    else if (state === 'resume') { b.innerHTML = '&#9654;'; b.title = 'Resume (Space)'; }
+    else if (state === 'count') { b.textContent = count; b.title = 'Counting in (Space to cancel)'; }
+  }
+  document.getElementById('floatPlayback').classList.toggle('paused', state === 'resume' || state === 'count');
+}
+
+function togglePause() {
+  if (!playbackTimeout) return;
+  if (!playbackPaused) pausePlayback();
+  else if (countInTimers.length) { cancelCountIn(); setPauseButtons('resume'); }
+  else resumePlayback();
+}
+
+function pausePlayback() {
+  if (!playbackTimeout || playbackPaused) return;
+  clearTimeout(playbackTimeout);
+  playbackPaused = true;
+  pausedInCountOff = playbackInCountOff;
+  if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
+  setPauseButtons('resume');
+}
+
+function cancelCountIn() {
+  countInTimers.forEach(clearTimeout);
+  countInTimers = [];
+  if (countInCtx && countInCtx.state === 'running') countInCtx.suspend();
+}
+
+function countInClick(ctx, when, accent) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.frequency.value = accent ? 1000 : 700;
+  // Always audible, even with the Click slider at 0: the count-in is how you rejoin
+  const level = (accent ? 0.3 : 0.15) * Math.max(clickVolume, 0.5);
+  gain.gain.setValueAtTime(level, when);
+  gain.gain.exponentialRampToValueAtTime(0.001, when + 0.08);
+  osc.start(when);
+  osc.stop(when + 0.08);
+}
+
+function resumePlayback() {
+  if (!playbackPaused || !audioCtx) return;
+  const wake = (then) => {
+    countInTimers = [];
+    playbackPaused = false;
+    audioCtx.resume().then(() => { setPauseButtons('pause'); then(); });
+  };
+  if (pausedInCountOff) {
+    // Paused during the starting count-off: just start the count-off over
+    wake(() => {
+      countOffBeat = 0; playClick(true); countOffBeat = 1;
+      playbackBeatInMeasure = 1; updateBeatDisplay();
+      scheduleCountOff();
+    });
+    return;
+  }
+  const spb = 60 / playbackBPM;
+  const beats = playbackBeatsPerMeasure;
+  const remaining = Math.max(0, nextBeatTime - audioCtx.currentTime); // clock is frozen
+  if (!countInCtx || countInCtx.state === 'closed') {
+    countInCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  countInCtx.resume();
+  const lead = 0.05;
+  const t0 = countInCtx.currentTime + lead;
+  for (let i = 0; i < beats; i++) {
+    countInClick(countInCtx, t0 + i * spb, i === 0);
+    countInTimers.push(setTimeout(() => setPauseButtons('count', i + 1), (lead + i * spb) * 1000));
+  }
+  // Wake the track `remaining` seconds before the beat after the count-in, so that beat is in time
+  countInTimers.push(setTimeout(() => wake(armBeatTick), Math.max(0, (lead + beats * spb - remaining) * 1000)));
+}
+
 
 function startPlayback(startIndex) {
   if (playbackElements.length === 0) return;
@@ -5364,6 +5612,7 @@ function startPlayback(startIndex) {
   btn.classList.add('playing');
   const mBtn = document.getElementById('mobilePlayBtn');
   if (mBtn) { mBtn.innerHTML = '&#9632;'; mBtn.classList.add('playing'); }
+  setPauseButtons('pause');
   document.getElementById('floatTempo').textContent = playbackBPM;
   document.getElementById('floatPlayback').classList.add('visible');
   const dotsEl = document.getElementById('beatDots');
@@ -5427,6 +5676,12 @@ function scheduleCountOff() {
 
 function stopPlayback() {
   if (playbackTimeout) { clearTimeout(playbackTimeout); playbackTimeout = null; }
+  cancelCountIn();
+  if (playbackPaused) {
+    playbackPaused = false;
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  setPauseButtons('hidden');
   playbackInCountOff = false;
   stopAllActiveRiffs();
   riffPreRenderedBuffers = {};
@@ -5513,8 +5768,12 @@ function updateBeatDisplay() {
 }
 
 function scheduleBeatTick() {
-  const secPerBeat = 60 / playbackBPM;
-  nextBeatTime += secPerBeat;
+  nextBeatTime += 60 / playbackBPM;
+  armBeatTick();
+}
+
+// Sets the timer for the beat at nextBeatTime (also used to continue after a pause)
+function armBeatTick() {
   const now = getAudioCtx().currentTime;
   const delay = Math.max(0, (nextBeatTime - now) * 1000);
   playbackTimeout = setTimeout(() => {
@@ -5657,7 +5916,7 @@ document.addEventListener('keydown', (e) => {
     else scrollToTop();
   } else if (e.key === ' ') {
     e.preventDefault();
-    if (playbackTimeout) stopPlayback();
+    if (playbackTimeout) togglePause();
     else toggleAutoScroll();
   } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
     e.preventDefault();
@@ -6475,6 +6734,7 @@ function renderSongContent(songContent, settings, container) {
     const h = document.createElement('div');
     h.className = 'song-title-display';
     h.textContent = parsed.title;
+    appendSongKeyInfo(h, parsed, semitones);
     container.appendChild(h);
   }
   if (parsed.artist) {
@@ -7708,6 +7968,8 @@ function parseChordPro(text) {
       }
       if (cmd === 'title' || cmd === 't') { if (!result.title) result.title = val; }
       else if (cmd === 'artist') { if (!result.artist) result.artist = val; }
+      else if (cmd === 'key') { if (!result.key) result.key = val.trim(); }
+      else if (cmd === 'first_note' || cmd === 'firstnote') { if (!result.firstNote) result.firstNote = val.trim(); }
       else if (cmd === 'time') {
         const tm = val.match(/^(\d+)\/(\d+)$/);
         if (tm) result.time = { beats: parseInt(tm[1]), noteValue: parseInt(tm[2]) };
@@ -7914,10 +8176,12 @@ function renderSong() {
   const output = document.getElementById('output');
   output.innerHTML = '';
 
+  syncSongFields(song);
   if (song.title) {
     const h = document.createElement('div');
     h.className = 'song-title-display';
     h.textContent = song.title;
+    appendSongKeyInfo(h, song, semitones);
     output.appendChild(h);
   }
   if (song.artist) {

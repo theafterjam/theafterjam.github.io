@@ -1,5 +1,7 @@
 {title: It's Only a Paper Moon}
 {artist: Harold Arlen}
+{key: C}
+{first_note: G}
 {time: 4/4}
 {Verse 1:}
 [Cmaj7:2]Say it's [A7:2]only a [Dm7:2]paper [G7:2]moon [Dm7:2]Sailing [G7:2]over a [Cmaj7:2]cardboard [Dm7:1]sea [G7:1]
