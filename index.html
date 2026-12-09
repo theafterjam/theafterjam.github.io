@@ -4073,6 +4073,10 @@ let library = [];
 let activeSongId = null;
 let currentColumns = 1;
 let currentLayout = 'lyrics';
+// Grid: share of cut-off lyric cells at 4 measures per row above which the main view uses 2 per row
+const GRID_CUT_SHARE_FOR_2 = 0.2;
+let gridMeasuresPerRowOverride = null;   // set only while renderSong redraws; renderGrid reads it
+let gridMeasuresPerRowUsed = 4;
 let currentChordFormat = 'text';
 let scrollInterval = null;
 let scrollSpeed = 0;
@@ -8266,6 +8270,26 @@ function renderSong() {
   chordAnalysis = HarmonicAnalysis.analyze(song, roadmap.sections);
   registerChordClickHandlers();
   annotateAnalysis();
+
+  if (!gridMeasuresPerRowOverride && currentLayout === 'grid' && gridLyricsTooCut(output)) {
+    gridMeasuresPerRowOverride = 2;
+    try { renderSong(); } finally { gridMeasuresPerRowOverride = null; }
+  }
+}
+
+// --- Grid: 2 measures per row for wordy songs (main view) ---
+// At 4 measures per row a few lyrics cut off with "..." are fine, but when more than this share of the
+// lyric cells lose text, the song is redrawn at 2 per row. Only for songs whose chords all have beat
+// counts (without them every chord is squeezed to 1 beat, so the measurement means nothing).
+
+function gridLyricsTooCut(output) {
+  if (!output.offsetWidth) return false;                            // hidden: can't measure
+  if (currentTuning === 'BOTH' || gridMeasuresPerRowUsed !== 4) return false;
+  if (output.querySelector('.ireal-cell.no-beats')) return false;
+  const cells = Array.prototype.filter.call(output.querySelectorAll('.ireal-lyric-cell'), c => c.textContent.trim());
+  if (!cells.length) return false;                                  // lyrics hidden, or none
+  const cut = cells.filter(c => c.scrollWidth > c.clientWidth + 1).length;
+  return cut / cells.length > GRID_CUT_SHARE_FOR_2;
 }
 
 function registerChordClickHandlers() {
@@ -8803,6 +8827,8 @@ function renderGrid(song, semitones, useFlats, output) {
     } else {
       MEASURES_PER_ROW = fontSize >= 28 ? 2 : fontSize >= 22 ? 3 : 4;
     }
+    if (gridMeasuresPerRowOverride && MEASURES_PER_ROW === 4) MEASURES_PER_ROW = gridMeasuresPerRowOverride;
+    gridMeasuresPerRowUsed = MEASURES_PER_ROW;
     const allChords = [];
     for (const line of section.inputLines) {
       for (let i = 0; i < line.length; i++) {
