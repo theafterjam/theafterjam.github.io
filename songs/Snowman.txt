@@ -4,77 +4,51 @@
 {first_note: A}
 {time: 4/4}
 
+{Intro:}
+[C:8]
 {Verse 1:}
-[C]       Don't [Dm]cry snowman, not in front of me
-[G]Who'll catch your tears if you can't catch me?
-[C]
-[Darling]
-
-If you can't catch me
-[Am]
-[Darling]
-Don't [Dm]cry snowman, don't leave me this way
-A [G]puddle of water can't hold me close
-[C]
-[Baby]
-
-Can't hold me close
-[Am]
-[Baby]
-
+Don't [Dm:4]cry snowman, not in front of me
+[G:4]Who'll catch your tears if you can't catch me? [C:4]Darling
+If you can't catch me [Am:4]Darling
+Don't [Dm:4]cry snowman, don't leave me this way
+A [G:4]puddle of water can't hold me close [C:4]Baby. 
+Can't hold me close [Am:4]Baby
 
 {Chorus:}
-I [E7]want you to know that [Am]I'm never leaving
-Cause [G]I'm Mrs. Snow, till [C]death we'll be freezing
-Yeah, [E7]you are my home, my [Am]home for all seasons
-So [F]come on [G]let's go
-Let's [C]go below zero and [E7]hide from the sun
-I [Am]love you forever where [F]we'll have some fun
-Yes, [C]let's hit the North Pole and [E7]live happily
-Please [Am]don't cry no tears now it's [F]Christmas, baby
-
+I [E7:2]want you to know that [Am:2]I'm never leaving
+Cause [G:2]I'm Mrs. Snow, till [C:2]death we'll be freezing
+Yeah, [E7:2]you are my home, my [Am:2]home for all seasons
+So [F:2]come on [G:2]let's go
+Let's [C:2]go below zero and [E7:2]hide from the sun
+I [Am:2]love you forever where [F:2]we'll have some fun
+Yes, [C:2]let's hit the North Pole and [E7:2]live happily
+Please [Am:2]don't cry no tears now it's [F:2]Christmas, baby
 
 {Hook:}
-My [C]snowman and [E7]me[Am] [F]
-My [C]snowman and [E7]me[Am] [F]
-[C]
-[Baby]
-
+My [C:2]snowman and [E7:2]me[Am:2] [F:2]
+My [C:2]snowman and [E7:2]me[Am:2] [F:2]Baby
+[C:8]
 
 {Verse 2:}
-Don't [Dm]cry snowman, don't you fear the sun
-[G]Who'll carry me without legs to run?
-[C]Honey
-
-Without legs to run
-[Am]Honey
-Don't [Dm]cry snowman, don't you shed a tear
-[G]Who'll hear my secrets if you don't have ears?
-[C]
-[Baby]
-
-If you don't have ears
-[Am]
-[Baby]
-
+Don't [Dm:4]cry snowman, don't you fear the sun
+[G:4]Who'll carry me without legs to run?
+[C:4]Honey. Without legs to run [Am:4]Honey
+Don't [Dm:4]cry snowman, don't you shed a tear
+[G:4]Who'll hear my secrets if you don't have ears?
+[C:4]Baby. If you don't have ears [Am:4]Baby
 
 {Chorus:}
-I [E7]want you to know that [Am]I'm never leaving
-Cause [G]I'm Mrs. Snow, till [C]death we'll be freezing
-Yeah, [E7]you are my home, my [Am]home for all seasons
-So [F]come on [G]let's go
-Let's [C]go below zero and [E7]hide from the sun
-I [Am]love you forever where [F]we'll have some fun
-Yes, [C]let's hit the North Pole and [E7]live happily
-Please [Am]don't cry no tears now it's [F]Christmas, baby
+I [E7:2]want you to know that [Am:2]I'm never leaving
+Cause [G:2]I'm Mrs. Snow, till [C:2]death we'll be freezing
+Yeah, [E7:2]you are my home, my [Am:2]home for all seasons
+So [F:2]come on [G:2]let's go
+Let's [C:2]go below zero and [E7:2]hide from the sun
+I [Am:2]love you forever where [F:2]we'll have some fun
+Yes, [C:2]let's hit the North Pole and [E7:2]live happily
+Please [Am:2]don't cry no tears now it's [F:2]Christmas, baby
 
+{Outro:}
+My [C:2]snowman and [E7:2]me[Am:2] [F:2]
+My [C:2]snowman and [E7:2]me[Am:2] [F:2]Baby
+[C:8]
 
-{Hook:}
-My [C]snowman and [E7]me[Am] [F]
-My [C]snowman and [E7]me[Am] [F]
-[C]
-[Baby]
-
-{Chorus:}
-
-{Verse 2:}
