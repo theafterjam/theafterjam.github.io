@@ -7248,6 +7248,22 @@ function openPerformanceView() {
   perf.stage.addEventListener('pointerdown', perfPointerDown);
   perf.stage.addEventListener('pointerup', perfPointerUp);
   perf.stage.addEventListener('pointercancel', () => { if (perf) perf.pointer = null; });
+  // iOS 11 and older have no pointer events: feed touches through the same swipe/tap logic.
+  // Only attached there, so browsers with pointer events behave exactly as before.
+  if (!window.PointerEvent) {
+    perf.stage.addEventListener('touchstart', (e) => {
+      if (!perf) return;
+      if (e.touches.length !== 1) { perf.pointer = null; return; }   // second finger: pinch, not a swipe
+      const t = e.touches[0];
+      perfPointerDown({ button: 0, clientX: t.clientX, clientY: t.clientY });
+    });
+    perf.stage.addEventListener('touchend', (e) => {
+      if (!perf || e.touches.length) return;   // wait for the last finger to lift
+      const t = e.changedTouches[0];
+      perfPointerUp({ clientX: t.clientX, clientY: t.clientY });
+    });
+    perf.stage.addEventListener('touchcancel', () => { if (perf) perf.pointer = null; });
+  }
   document.addEventListener('keydown', perfKeyHandler, true);
   window.addEventListener('resize', perfOnResize);
   document.addEventListener('visibilitychange', perfRequestWakeLock);
