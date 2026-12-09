@@ -2278,7 +2278,9 @@ const HarmonicAnalysis = (() => {
       if (cat1 !== 'dom') continue;
       const resInterval = ((c2.rootIndex - c1.rootIndex) % 12 + 12) % 12;
       if (resInterval !== 5) continue;
-      const degree = getScaleDegree(c1.rootIndex, keyAtChord[i]?.tonic ?? 0, keyAtChord[i]?.mode ?? 'major');
+      const degree = getScaleDegree(c1.rootIndex,
+        keyAtChord[i] && keyAtChord[i].tonic != null ? keyAtChord[i].tonic : 0,
+        keyAtChord[i] && keyAtChord[i].mode != null ? keyAtChord[i].mode : 'major');
       if (degree < 0) {
         // Non-diatonic dom7 resolving down a 5th — reassign to target key
         const targetKey = { tonic: c2.rootIndex, mode: 'major', confidence: 1 };
@@ -2287,7 +2289,7 @@ const HarmonicAnalysis = (() => {
     }
 
     // Detect patterns across the full progression (interval-based, key-independent)
-    const mainKey = sectionKeys[0]?.key || { tonic: 0, mode: 'major' };
+    const mainKey = (sectionKeys[0] && sectionKeys[0].key) || { tonic: 0, mode: 'major' };
     const { patterns, patternKeys } = detectPatterns(chords);
 
     // Apply pattern-derived keys (patterns imply their own tonal center)
@@ -2350,7 +2352,7 @@ const HarmonicAnalysis = (() => {
 
 function getChordNameFromElement(el) {
   return el.getAttribute('data-chord-name')
-    || el.querySelector('.chord, .chord-chart-label, .ireal-cell-label')?.textContent
+    || (el.querySelector('.chord, .chord-chart-label, .ireal-cell-label') || {}).textContent
     || el.textContent.trim();
 }
 
@@ -3722,7 +3724,7 @@ function parseSectionBars(text, beatsPerBar) {
   cleaned = cleaned.replace(/T\d+/g, '');
   cleaned = cleaned.replace(/[UY]/g, '');
   cleaned = cleaned.replace(/Z/g, '');
-  cleaned = cleaned.replace(/(?<![a-zA-Z])l(?=[A-G])/g, '');
+  cleaned = cleaned.replace(/(^|[^a-zA-Z])l(?=[A-G])/g, '$1');
 
   const rawBars = [];
   let currentEnding = 0;
@@ -3748,7 +3750,7 @@ function parseSectionBars(text, beatsPerBar) {
 
     const parsed = parseBarChords(bt, beatsPerBar);
     if (parsed.repeat && rawBars.length > 0) {
-      rawBars.push({ chords: rawBars[rawBars.length - 1].chords.map(c => ({ ...c })), ending: currentEnding });
+      rawBars.push({ chords: rawBars[rawBars.length - 1].chords.map(c => Object.assign({}, c)), ending: currentEnding });
     } else if (parsed.chords.length > 0) {
       rawBars.push({ chords: parsed.chords, ending: currentEnding });
     }
@@ -4097,7 +4099,7 @@ let chordAnalysis = [];
 // --- Platform shortcuts ---
 // macOS reserves Ctrl+Arrow (Spaces/Mission Control) and Cmd+Arrow (line start/end),
 // so on Mac chord navigation uses Ctrl+Option+Arrow and letter shortcuts accept Cmd or Ctrl.
-const IS_MAC = /Mac|iPhone|iPad|iPod/.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent);
+const IS_MAC = /Mac|iPhone|iPad|iPod/.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent);
 const KEY_MOD = IS_MAC ? '⌘' : 'Ctrl+';
 const KEY_NAV = IS_MAC ? '⌃⌥' : 'Ctrl+';
 const KEY_MOD_M = IS_MAC ? '⌃' : 'Ctrl+'; // Cmd+M minimizes the window on macOS
@@ -4788,7 +4790,8 @@ function riffRenderToBuffer(ctx, flat, riff, secPerBeat) {
   const riffDuration = riff.beats * secPerBeat;
   const sampleRate = ctx.sampleRate;
   const length = Math.ceil(riffDuration * sampleRate);
-  const offline = new OfflineAudioContext(1, length, sampleRate);
+  const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const offline = new OfflineCtx(1, length, sampleRate);
   const playNote = (riff.instrument === 'bass') ? riffPlayBassNote : riffPlayUkeNote;
   for (const token of flat) {
     const time = token.actualStart * secPerBeat, dur = token.actualDuration * secPerBeat;
@@ -4797,7 +4800,11 @@ function riffRenderToBuffer(ctx, flat, riff, secPerBeat) {
       for (const note of token.notes) playNote(offline, offline.destination, time, riffMidiToFreq(note.midi), dur, nc);
     }
   }
-  return offline.startRendering();
+  return new Promise((resolve, reject) => {
+    offline.oncomplete = (e) => resolve(e.renderedBuffer);
+    const p = offline.startRendering();
+    if (p && p.then) p.then(resolve, reject);
+  });
 }
 
 // --- Riff Fretboard (for popup) ---
@@ -5708,7 +5715,7 @@ function highlightCurrentChord() {
   if (playbackIndex >= playbackElements.length) return;
   const current = playbackElements[playbackIndex];
   current.element.classList.add('chord-playing');
-  const name = current.element.querySelector('.chord, .chord-chart-label, .ireal-cell-label')?.textContent
+  const name = (current.element.querySelector('.chord, .chord-chart-label, .ireal-cell-label') || {}).textContent
     || current.element.textContent.trim();
   document.getElementById('floatChordName').textContent = name;
   current.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -5942,7 +5949,7 @@ function handleVoicingWheel(e) {
   lastWheelCycleTime = now;
   cycleVoicing(e.deltaY > 0 ? 1 : -1);
 }
-document.getElementById('output')?.addEventListener('wheel', handleVoicingWheel, { passive: false });
+document.getElementById('output').addEventListener('wheel', handleVoicingWheel, { passive: false });
 
 document.addEventListener('click', (e) => {
   if (!voicingModeActive) return;
@@ -5953,7 +5960,7 @@ document.addEventListener('click', (e) => {
 
 // --- Touch: single tap toggles pause, double-tap goes to top ---
 let lastTapTime = 0;
-document.getElementById('output')?.addEventListener('click', (e) => {
+document.getElementById('output').addEventListener('click', (e) => {
   if (e.target.closest('.float-scroll')) return;
   const now = Date.now();
   if (now - lastTapTime < 350) {
@@ -6247,7 +6254,7 @@ function loadRemoteSongs() {
     const fetches = manifest.map(entry =>
       fetch(base + 'songs/' + encodeURIComponent(entry.file))
         .then(r => r.ok ? r.text() : null)
-        .then(content => content ? { ...entry, content } : null)
+        .then(content => content ? Object.assign({}, entry, { content }) : null)
     );
     return Promise.all(fetches);
   }).then(songs => {
@@ -6676,7 +6683,7 @@ function loadPrintSettings(setlistId) {
   try {
     const all = JSON.parse(localStorage.getItem(PRINT_SETTINGS_KEY) || '{}');
     return all[setlistId] || {};
-  } catch { return {}; }
+  } catch (e) { return {}; }
 }
 
 function savePrintSettings(setlistId, settings) {
@@ -6684,7 +6691,7 @@ function savePrintSettings(setlistId, settings) {
     const all = JSON.parse(localStorage.getItem(PRINT_SETTINGS_KEY) || '{}');
     all[setlistId] = settings;
     localStorage.setItem(PRINT_SETTINGS_KEY, JSON.stringify(all));
-  } catch {}
+  } catch (e) {}
 }
 
 function getDefaultPrintSettings(songId) {
@@ -7751,7 +7758,7 @@ function importSetList(input) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = (e) => {
-    const lines = e.target.result.split('\n').map(l => l.trimEnd());
+    const lines = e.target.result.split('\n').map(l => l.replace(/\s+$/, ''));
     if (!lines[0] || !lines[0].toLowerCase().startsWith('setlist:')) {
       alert('This file is not a set list. Expected format:\n\nSetlist: Name\n---\nSong Title 1\nSong Title 2');
       input.value = '';
@@ -7932,7 +7939,7 @@ function parseChordPro(text) {
   let riffBuffer = null;
   const lines = input.split('\n');
   for (const raw of lines) {
-    const line = raw.trimEnd();
+    const line = raw.replace(/\s+$/, '');
 
     if (riffBuffer) {
       if (/^\{end_riff\}$/i.test(line)) {
@@ -9136,7 +9143,7 @@ function predictBeat(textarea, targetChord) {
   for (const line of lines) {
     if (line === targetLine) continue;
     if (line.length === targetLine.length && line.every(ch => ch.beats)) {
-      return line[posInLine]?.beats || line[0].beats;
+      return (line[posInLine] && line[posInLine].beats) || line[0].beats;
     }
   }
 
@@ -9575,7 +9582,7 @@ function mergeChordLineWithLyrics(chordLine, lyricLine) {
     const col = chords[i].col;
     const nextCol = i + 1 < chords.length ? chords[i + 1].col : lyricLine.length;
     if (col > lyricPos) {
-      const leading = lyricLine.substring(lyricPos, col).trimEnd();
+      const leading = lyricLine.substring(lyricPos, col).replace(/\s+$/, '');
       if (leading) {
         result += leading;
         if (!leading.endsWith(' ')) result += ' ';
@@ -9584,7 +9591,7 @@ function mergeChordLineWithLyrics(chordLine, lyricLine) {
     result += '[' + chords[i].name + ']';
     const lyricSlice = lyricLine.substring(col, nextCol);
     if (lyricSlice.trim()) {
-      result += i < chords.length - 1 ? lyricSlice.replace(/\s+$/, ' ') : lyricSlice.trimEnd();
+      result += i < chords.length - 1 ? lyricSlice.replace(/\s+$/, ' ') : lyricSlice.replace(/\s+$/, '');
     } else if (i < chords.length - 1) {
       result += ' ';
     }
@@ -9838,7 +9845,7 @@ function generateImportPreview() {
       // Sort: insertBefore ops by position (ascending), insertAfterEnd ops last
       const beforeOps = lineOps.filter(o => o.insertBefore).map(o => {
         const pos = mergedLines[o.targetLineIdx].indexOf(o.insertBefore.full);
-        return { ...o, pos: pos >= 0 ? pos : mergedLines[o.targetLineIdx].length };
+        return Object.assign({}, o, { pos: pos >= 0 ? pos : mergedLines[o.targetLineIdx].length });
       }).sort((a, b) => a.pos - b.pos);
       const afterOps = lineOps.filter(o => o.insertAfterEnd);
 
@@ -10119,7 +10126,7 @@ document.getElementById('chordAutocomplete').addEventListener('mousedown', (e) =
   e.preventDefault();
   const item = e.target.closest('.ac-item');
   if (!item) return;
-  const matches = filterChords(getEditorBracketContext(chordInput)?.typed || '');
+  const matches = filterChords((getEditorBracketContext(chordInput) || {}).typed || '');
   const idx = parseInt(item.dataset.index);
   if (idx >= 0 && idx < matches.length) acceptAutocomplete(chordInput, matches[idx]);
 });
@@ -10131,19 +10138,19 @@ chordInput.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       acSelectedIndex = Math.min(acSelectedIndex + 1, items.length - 1);
-      renderAutocomplete(filterChords(getEditorBracketContext(chordInput)?.typed || ''));
+      renderAutocomplete(filterChords((getEditorBracketContext(chordInput) || {}).typed || ''));
       return;
     }
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       acSelectedIndex = Math.max(acSelectedIndex - 1, 0);
-      renderAutocomplete(filterChords(getEditorBracketContext(chordInput)?.typed || ''));
+      renderAutocomplete(filterChords((getEditorBracketContext(chordInput) || {}).typed || ''));
       return;
     }
     if (e.key === 'Enter' || e.key === 'Tab') {
       e.preventDefault();
       if (acSelectedIndex >= 0 && acSelectedIndex < items.length) {
-        const matches = filterChords(getEditorBracketContext(chordInput)?.typed || '');
+        const matches = filterChords((getEditorBracketContext(chordInput) || {}).typed || '');
         acceptAutocomplete(chordInput, matches[acSelectedIndex]);
       }
       return;
